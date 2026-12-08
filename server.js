@@ -436,7 +436,7 @@ const WINTER_TEMPLATE = {
         <!-- HEADER -->
         <tr>
           <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #C6A04C;">
-            <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="413" style="display:block;margin:0 auto 8px;width:413px;max-width:100%;height:auto;">
+            <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="360" style="display:block;margin:0 auto 8px;width:360px;max-width:100%;height:auto;">
             <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#586E62;letter-spacing:0.06em;">{{subtitle}}</p>
             <h1 class="main-title" style="margin:0;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
           </td>
@@ -454,7 +454,7 @@ const WINTER_TEMPLATE = {
           </td>
         </tr>
         <!-- SNOWFLAKE DIVIDER -->
-        <tr><td align="center" style="padding:0;font-size:0;line-height:0;"><img src="https://ik.imagekit.io/chompchomp/winter/snow-divider.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
+        <tr><td align="center" style="padding:0 20px;font-size:0;line-height:0;"><img src="https://ik.imagekit.io/chompchomp/winter/snow-divider.png" alt="" width="520" style="display:block;width:100%;max-width:520px;height:auto;"></td></tr>
         <!-- BODY COPY -->
         <tr>
           <td class="body-pad" style="padding:32px 44px 24px;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.75;color:{{themeTextColor}};">
