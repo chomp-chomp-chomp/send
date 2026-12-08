@@ -436,7 +436,7 @@ const WINTER_TEMPLATE = {
         <!-- HEADER -->
         <tr>
           <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #C6A04C;">
-            <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="480" style="display:block;margin:0 auto 8px;width:480px;max-width:100%;height:auto;">
+            <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="360" style="display:block;margin:0 auto 8px;width:360px;max-width:100%;height:auto;">
             <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#586E62;letter-spacing:0.06em;">{{subtitle}}</p>
             <h1 class="main-title" style="margin:0;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
           </td>
