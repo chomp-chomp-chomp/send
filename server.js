@@ -125,6 +125,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
 const TEMPLATES_FILE = path.join(DATA_DIR, 'templates.json');
 const DRAFTS_FILE = path.join(DATA_DIR, 'drafts.json');
+const SEEDED_FILE = path.join(DATA_DIR, 'seeded-templates.json');
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -133,6 +134,23 @@ function ensureDataDir() {
     fs.writeFileSync(TEMPLATES_FILE, JSON.stringify([DEFAULT_TEMPLATE], null, 2));
   }
   if (!fs.existsSync(DRAFTS_FILE)) fs.writeFileSync(DRAFTS_FILE, '[]');
+  seedBuiltinTemplates();
+}
+
+// Adds each built-in template to the stored list exactly once, so new built-ins
+// reach existing installs without resurrecting ones the user later deletes.
+function seedBuiltinTemplates() {
+  let seeded = [];
+  try { seeded = JSON.parse(fs.readFileSync(SEEDED_FILE, 'utf8')); } catch {}
+  const pending = BUILTIN_TEMPLATES.filter(b => !seeded.includes(b.id));
+  if (!pending.length) return;
+  let templates = [];
+  try { templates = JSON.parse(fs.readFileSync(TEMPLATES_FILE, 'utf8')); } catch { templates = [DEFAULT_TEMPLATE]; }
+  for (const b of pending) {
+    if (!templates.some(t => t.id === b.id)) templates.push(b);
+  }
+  fs.writeFileSync(TEMPLATES_FILE, JSON.stringify(templates, null, 2));
+  fs.writeFileSync(SEEDED_FILE, JSON.stringify([...seeded, ...pending.map(b => b.id)]));
 }
 
 function readHistory() {
@@ -374,6 +392,109 @@ const DEFAULT_TEMPLATE = {
 </body>
 </html>`,
 };
+
+// ─── WINTER HOLIDAY TEMPLATE ──────────────────────────────────────────────────
+// Same fields as the default template, with an evergreen / cranberry / gold palette.
+const WINTER_TEMPLATE = {
+  id: 'winter-holiday',
+  name: 'Winter Holiday Roundtable',
+  theme: {
+    ...THEME_DEFAULTS,
+    pageBg:      '#e3ece6',
+    cardBg:      '#fffdf8',
+    textColor:   '#24362e',
+    accentColor: '#a8322d',
+  },
+  html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>{{title}}</title>
+<style>
+  body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+  body { margin: 0; padding: 0; background-color: {{themePageBg}}; font-family: {{themeBodyFont}}; }
+  @media only screen and (max-width: 600px) {
+    .email-container { width: 100% !important; }
+    .outer-td { padding: 16px 8px !important; }
+    .header-pad { padding: 36px 24px 28px !important; }
+    .body-pad { padding: 28px 24px !important; }
+    .footer-pad { padding: 24px 20px !important; }
+    .main-title { font-size: 32px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:{{themePageBg}};">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:{{themePageBg}};">
+  <tr>
+    <td class="outer-td" align="center" style="padding:32px 16px;">
+      <table class="email-container" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;margin:0 auto;background-color:{{themeCardBg}};border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(20,50,36,0.12);">
+        <!-- TOP STRIPE -->
+        <tr><td style="height:8px;background-color:#1f4d3a;font-size:0;line-height:0;border-bottom:3px solid #c9a24a;">&nbsp;</td></tr>
+        <!-- HEADER -->
+        <tr>
+          <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #dfe7e0;">
+            <img src="https://ik.imagekit.io/chompchomp/Baking%20Experience%20logo" alt="The Baking Experience" width="480" style="display:block;margin:0 auto 8px;width:480px;max-width:100%;height:auto;">
+            <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#6f8479;letter-spacing:0.06em;">{{subtitle}}</p>
+            <h1 class="main-title" style="margin:0 0 16px;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
+            <p style="margin:0;font-family:{{themeBodyFont}};font-size:16px;color:#c9a24a;letter-spacing:0.5em;">&#10052; &#10052; &#10052;</p>
+          </td>
+        </tr>
+        <!-- EVENT DETAILS -->
+        <tr>
+          <td align="center" style="padding:28px 40px 20px;background-color:{{themeCardBg}};">
+            <p style="margin:0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};line-height:1.9;">{{date}} &nbsp;&bull;&nbsp; {{time}}<br>{{location}}</p>
+          </td>
+        </tr>
+        <!-- RSVP LINK -->
+        <tr>
+          <td align="center" style="padding:8px 40px 32px;background-color:{{themeCardBg}};">
+            <a href="{{rsvpLink}}" style="font-family:{{themeBodyFont}};font-size:16px;font-weight:700;color:{{themeAccentColor}};text-decoration:none;letter-spacing:0.04em;">{{rsvpText}}</a>
+          </td>
+        </tr>
+        <!-- DIVIDER -->
+        <tr>
+          <td style="padding:0 40px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr><td style="height:1px;background-color:#dfe7e0;font-size:0;">&nbsp;</td></tr>
+            </table>
+          </td>
+        </tr>
+        <!-- BODY COPY -->
+        <tr>
+          <td class="body-pad" style="padding:32px 44px 24px;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.75;color:{{themeTextColor}};">
+            {{bodyParagraphs}}
+            <p style="margin:0;font-size:13px;color:#6f8479;">Questions? Reach out to <a href="mailto:{{contactEmail}}" style="color:{{themeAccentColor}};text-decoration:none;font-weight:600;">{{contactName}}</a>.</p>
+          </td>
+        </tr>
+        <!-- FOOTER -->
+        <tr>
+          <td class="footer-pad" align="center" style="padding:20px 40px 28px;background-color:#f0f5f1;border-top:3px solid #c9a24a;">
+            <p style="margin:0 0 4px;font-family:Calibri,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#7d9486;letter-spacing:0.08em;">Stories &bull; Recipes &bull; Culture &bull; Tradition</p>
+            <p style="margin:0 0 16px;font-family:Cambria,Georgia,'Times New Roman',serif;font-size:13px;font-style:italic;color:#7d9486;">The Baking Experience, a Skadden Experience Employee Group</p>
+            <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td style="padding:0 12px 0 0;">
+                  <img src="https://ik.imagekit.io/chompchomp/Skadden%20Experience.png" alt="Skadden Experience" height="48" style="display:block;height:48px;width:auto;max-width:160px;">
+                </td>
+                <td style="padding:0 0 0 12px;">
+                  <img src="https://ik.imagekit.io/chompchomp/Employee%20Groups.png" alt="Employee Groups" height="48" style="display:block;height:48px;width:auto;max-width:160px;">
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`,
+};
+
+const BUILTIN_TEMPLATES = [WINTER_TEMPLATE];
 
 // ─── TEMPLATE ROUTES ──────────────────────────────────────────────────────────
 app.get('/api/templates', (req, res) => {
