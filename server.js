@@ -135,6 +135,7 @@ function ensureDataDir() {
   }
   if (!fs.existsSync(DRAFTS_FILE)) fs.writeFileSync(DRAFTS_FILE, '[]');
   seedBuiltinTemplates();
+  seedBuiltinDrafts();
 }
 
 // Adds each built-in template to the stored list exactly once, so new built-ins
@@ -151,6 +152,29 @@ function seedBuiltinTemplates() {
   }
   fs.writeFileSync(TEMPLATES_FILE, JSON.stringify(templates, null, 2));
   fs.writeFileSync(SEEDED_FILE, JSON.stringify([...seeded, ...pending.map(b => b.id)]));
+}
+
+// Same one-time seeding for pre-filled drafts. Ids are prefixed "draft:" in the
+// shared seeded list so they can't collide with template ids.
+function seedBuiltinDrafts() {
+  let seeded = [];
+  try { seeded = JSON.parse(fs.readFileSync(SEEDED_FILE, 'utf8')); } catch {}
+  const pending = BUILTIN_DRAFTS.filter(b => !seeded.includes('draft:' + b.id));
+  if (!pending.length) return;
+  let drafts = [];
+  try { drafts = JSON.parse(fs.readFileSync(DRAFTS_FILE, 'utf8')); } catch {}
+  for (const b of pending) {
+    drafts.unshift({
+      id: randomUUID(),
+      name: b.name,
+      savedAt: new Date().toISOString(),
+      templateId: b.templateId,
+      emailData: b.emailData,
+      recipients: [],
+    });
+  }
+  fs.writeFileSync(DRAFTS_FILE, JSON.stringify(drafts, null, 2));
+  fs.writeFileSync(SEEDED_FILE, JSON.stringify([...seeded, ...pending.map(b => 'draft:' + b.id)]));
 }
 
 function readHistory() {
@@ -489,6 +513,30 @@ const WINTER_TEMPLATE = {
 };
 
 const BUILTIN_TEMPLATES = [WINTER_TEMPLATE];
+
+const BUILTIN_DRAFTS = [
+  {
+    id: 'gingerbread-summit',
+    name: 'The Gingerbread Summit',
+    templateId: 'winter-holiday',
+    emailData: {
+      subject: '[The Baking Experience] The Gingerbread Summit - Tuesday, December 15th',
+      title: 'The Gingerbread Summit',
+      subtitle: 'A Seasonal Lunch & Roundtable',
+      date: 'Tuesday, December 15th',
+      time: '1:00–2:00 PM EST',
+      location: 'TBD',
+      rsvpLink: '',
+      rsvpText: 'RSVP',
+      contactName: 'Don Boman',
+      contactEmail: 'don.boman@skadden.com',
+      bodyParagraphs: [
+        "Join us for a spirited roundtable on the season's great questions: gingerbread versus sugar cookies, the proper place of the panettone, and the future of the yule log.",
+        'An end of the year lunch will be served, including a cherished Neapolitan custom in the form of Italian flatbreads covered with cheese and tomatoes, accompanied by an assortment of other seasonal treats.',
+      ],
+    },
+  },
+];
 
 // ─── TEMPLATE ROUTES ──────────────────────────────────────────────────────────
 app.get('/api/templates', (req, res) => {
