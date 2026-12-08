@@ -397,7 +397,7 @@ const DEFAULT_TEMPLATE = {
 // Same fields as the default template, with an evergreen / cranberry / gold palette.
 const WINTER_TEMPLATE = {
   id: 'winter-holiday',
-  name: 'Winter Holiday Roundtable',
+  name: 'The Gingerbread Summit',
   theme: {
     ...THEME_DEFAULTS,
     pageBg:      '#E8EFE8',
