@@ -432,7 +432,7 @@ const WINTER_TEMPLATE = {
     <td class="outer-td" align="center" style="padding:32px 16px;">
       <table class="email-container" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;margin:0 auto;background-color:{{themeCardBg}};border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(20,50,36,0.12);">
         <!-- HOLLY GARLAND -->
-        <tr><td style="font-size:0;line-height:0;background-color:#1E4837;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
+        <tr><td style="font-size:0;line-height:0;background-color:#1E4837;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.jpg" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
         <!-- HEADER -->
         <tr>
           <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #C6A04C;">
