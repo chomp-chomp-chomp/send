@@ -400,10 +400,10 @@ const WINTER_TEMPLATE = {
   name: 'Winter Holiday Roundtable',
   theme: {
     ...THEME_DEFAULTS,
-    pageBg:      '#e3ece6',
-    cardBg:      '#fffdf8',
+    pageBg:      '#E8EFE8',
+    cardBg:      '#FCF9F2',
     textColor:   '#24362e',
-    accentColor: '#a8322d',
+    accentColor: '#A92D32',
   },
   html: `<!DOCTYPE html>
 <html lang="en">
@@ -432,12 +432,12 @@ const WINTER_TEMPLATE = {
     <td class="outer-td" align="center" style="padding:32px 16px;">
       <table class="email-container" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;margin:0 auto;background-color:{{themeCardBg}};border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(20,50,36,0.12);">
         <!-- HOLLY GARLAND -->
-        <tr><td style="font-size:0;line-height:0;background-color:#1f4d3a;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
+        <tr><td style="font-size:0;line-height:0;background-color:#1E4837;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
         <!-- HEADER -->
         <tr>
-          <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #dfe7e0;">
-            <img src="https://ik.imagekit.io/chompchomp/Baking%20Experience%20logo" alt="The Baking Experience" width="480" style="display:block;margin:0 auto 8px;width:480px;max-width:100%;height:auto;">
-            <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#6f8479;letter-spacing:0.06em;">{{subtitle}}</p>
+          <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #C6A04C;">
+            <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="480" style="display:block;margin:0 auto 8px;width:480px;max-width:100%;height:auto;">
+            <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#586E62;letter-spacing:0.06em;">{{subtitle}}</p>
             <h1 class="main-title" style="margin:0;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
           </td>
         </tr>
@@ -459,15 +459,15 @@ const WINTER_TEMPLATE = {
         <tr>
           <td class="body-pad" style="padding:32px 44px 24px;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.75;color:{{themeTextColor}};">
             {{bodyParagraphs}}
-            <p style="margin:0;font-size:13px;color:#6f8479;">Questions? Reach out to <a href="mailto:{{contactEmail}}" style="color:{{themeAccentColor}};text-decoration:none;font-weight:600;">{{contactName}}</a>.</p>
+            <p style="margin:0;font-size:13px;color:#586E62;">Questions? Reach out to <a href="mailto:{{contactEmail}}" style="color:{{themeAccentColor}};text-decoration:none;font-weight:600;">{{contactName}}</a>.</p>
           </td>
         </tr>
         <!-- FOOTER -->
-        <tr><td style="font-size:0;line-height:0;background-color:#f0f5f1;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-footer.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
+        <tr><td style="font-size:0;line-height:0;background-color:#EEF2EB;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-footer.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
         <tr>
-          <td class="footer-pad" align="center" style="padding:4px 40px 28px;background-color:#f0f5f1;">
-            <p style="margin:0 0 4px;font-family:Calibri,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#7d9486;letter-spacing:0.08em;">Stories &bull; Recipes &bull; Culture &bull; Tradition</p>
-            <p style="margin:0 0 16px;font-family:Cambria,Georgia,'Times New Roman',serif;font-size:13px;font-style:italic;color:#7d9486;">The Baking Experience, a Skadden Experience Employee Group</p>
+          <td class="footer-pad" align="center" style="padding:4px 40px 28px;background-color:#EEF2EB;">
+            <p style="margin:0 0 4px;font-family:Calibri,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#586E62;letter-spacing:0.08em;">Stories &bull; Recipes &bull; Culture &bull; Tradition</p>
+            <p style="margin:0 0 16px;font-family:Cambria,Georgia,'Times New Roman',serif;font-size:13px;font-style:italic;color:#586E62;">The Baking Experience, a Skadden Experience Employee Group</p>
             <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
               <tr>
                 <td style="padding:0 12px 0 0;">
