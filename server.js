@@ -3,7 +3,7 @@ const { Resend } = require('resend');
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
-const { randomUUID, createHmac, timingSafeEqual } = require('crypto');
+const { randomUUID, createHmac, createHash, timingSafeEqual } = require('crypto');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -512,7 +512,6 @@ const WINTER_TEMPLATE = {
 </html>`,
 };
 
-const BUILTIN_TEMPLATES = [WINTER_TEMPLATE];
 
 const BUILTIN_DRAFTS = [
   {
@@ -536,7 +535,200 @@ const BUILTIN_DRAFTS = [
       ],
     },
   },
+  {
+    id: 'gingerbread-summit-invite',
+    name: 'The Gingerbread Summit (calendar invite)',
+    templateId: 'gingerbread-invite',
+    emailData: {
+      subject: 'Invitation: The Gingerbread Summit - Tuesday, December 15th',
+      title: 'The Gingerbread Summit',
+      subtitle: 'A Seasonal Lunch & Roundtable',
+      date: 'Tuesday, December 15th',
+      time: '1:00–2:00 PM EST',
+      location: 'TBD',
+      contactName: 'Don Boman',
+      contactEmail: 'don.boman@skadden.com',
+      eventStart: '2026-12-15T13:00',
+      eventEnd: '2026-12-15T14:00',
+      eventTimezone: 'America/New_York',
+      attachInvite: true,
+      bodyParagraphs: [
+        "Join us for a spirited roundtable on the season's great questions: gingerbread versus sugar cookies, the proper place of the panettone, and the future of the yule log.",
+        'An end of the year lunch will be served, including a cherished Neapolitan custom in the form of Italian flatbreads covered with cheese and tomatoes, accompanied by an assortment of other seasonal treats.',
+      ],
+    },
+  },
 ];
+
+// ─── CALENDAR INVITE TEMPLATE ─────────────────────────────────────────────────
+// Compact, fixed-width, Outlook-friendly body for calendar invitations (no RSVP
+// button: the invite itself carries Accept/Decline). Download the HTML and use
+// Insert > Attach File > Insert as Text in an Outlook appointment, or send it from the app.
+const INVITE_TEMPLATE = {
+  id: 'gingerbread-invite',
+  name: 'The Gingerbread Summit – Calendar Invite',
+  theme: { ...WINTER_TEMPLATE.theme },
+  html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{title}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FFFFFF;">
+<table width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;background-color:{{themeCardBg}};border:1px solid #C6A04C;">
+  <tr>
+    <td style="font-size:0;line-height:0;background-color:#1E4837;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.jpg" alt="" width="560" height="85" border="0" style="display:block;width:560px;height:85px;"></td>
+  </tr>
+  <tr>
+    <td align="center" style="padding:24px 32px 6px;background-color:{{themeCardBg}};">
+      <img src="https://ik.imagekit.io/chompchomp/winter/baking-experience-logo.png" alt="The Baking Experience" width="260" height="66" border="0" style="display:block;margin:0 auto 10px;width:260px;height:66px;">
+      <p style="margin:0 0 8px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;color:#586E62;letter-spacing:0.06em;">{{subtitle}}</p>
+      <h1 style="margin:0 0 6px;font-family:{{themeHeadingFont}};font-size:30px;font-weight:normal;color:{{themeTextColor}};line-height:1.2;">{{title}}</h1>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:12px 32px 16px;background-color:{{themeCardBg}};">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="64" valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;font-weight:bold;color:{{themeAccentColor}};">When</td>
+          <td valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};">{{date}} &bull; {{time}}</td>
+        </tr>
+        <tr>
+          <td width="64" valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;font-weight:bold;color:{{themeAccentColor}};">Where</td>
+          <td valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};">{{location}}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:0 32px;background-color:{{themeCardBg}};"><table width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" style="height:1px;background-color:#C6A04C;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+  </tr>
+  <tr>
+    <td style="padding:20px 32px 16px;background-color:{{themeCardBg}};font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.6;color:{{themeTextColor}};">
+      {{bodyParagraphs}}
+      <p style="margin:0;font-size:13px;color:#586E62;">Questions? Reach out to <a href="mailto:{{contactEmail}}" style="color:{{themeAccentColor}};text-decoration:none;font-weight:bold;">{{contactName}}</a>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="padding:12px 32px;background-color:#EEF2EB;border-top:2px solid #C6A04C;">
+      <p style="margin:0;font-family:Cambria,Georgia,'Times New Roman',serif;font-size:12px;font-style:italic;color:#586E62;">The Baking Experience, a Skadden Experience Employee Group</p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`,
+};
+
+const BUILTIN_TEMPLATES = [WINTER_TEMPLATE, INVITE_TEMPLATE];
+
+// ─── CALENDAR (.ics) ──────────────────────────────────────────────────────────
+const CALENDAR_PRODID = '-//The Baking Experience//Send//EN';
+
+// Offset (ms) of a time zone from UTC at a given instant.
+function tzOffsetMs(utcMs, tz) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(utcMs));
+  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - utcMs;
+}
+
+// "2026-12-15T13:00" wall-clock time in `tz` -> UTC milliseconds (null if malformed).
+function localToUtcMs(local, tz) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(local || ''));
+  if (!m) return null;
+  const asUtc = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  let guess = asUtc - tzOffsetMs(asUtc, tz);
+  guess = asUtc - tzOffsetMs(guess, tz);
+  return guess;
+}
+
+function icsUtc(ms) {
+  return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+}
+
+function icsEscape(str) {
+  return String(str || '')
+    .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
+// Folds a content line to 75 octets per RFC 5545.
+function icsFold(line) {
+  const out = [];
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const b = Buffer.byteLength(ch);
+    if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; }
+    cur += ch;
+    bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+// method: 'PUBLISH' (plain add-to-calendar file) or 'REQUEST' (a real invitation
+// to `attendee`, with the sender as organizer). Throws Error with a user-facing message.
+function buildIcs(emailData, { method = 'PUBLISH', attendee = null } = {}) {
+  const d = emailData || {};
+  const tz = d.eventTimezone || 'America/New_York';
+  let start, end;
+  try {
+    start = localToUtcMs(d.eventStart, tz);
+    end = localToUtcMs(d.eventEnd, tz);
+  } catch {
+    throw new Error(`Unknown time zone: ${tz}`);
+  }
+  if (start == null || end == null) throw new Error('Set a start and end time in the Calendar Invite section.');
+  if (end <= start) throw new Error('The end time must be after the start time.');
+
+  const summary = d.title || d.subject || 'Event';
+  const location = String(d.location || '').split('|').map(x => x.trim()).filter(Boolean).join(', ');
+  const paragraphs = (Array.isArray(d.bodyParagraphs) ? d.bodyParagraphs : []).filter(x => x && x.trim());
+  const descParts = [...paragraphs];
+  if (d.contactName || d.contactEmail) {
+    descParts.push(`Questions? Contact ${[d.contactName, d.contactEmail && `<${d.contactEmail}>`].filter(Boolean).join(' ')}.`);
+  }
+  const organizerEmail = d.fromAddress || 'onboarding@resend.dev';
+  const domain = organizerEmail.split('@')[1] || 'send.local';
+  const uid = createHash('sha1').update(`${summary}|${start}`).digest('hex') + '@' + domain;
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    `PRODID:${CALENDAR_PRODID}`,
+    'CALSCALE:GREGORIAN',
+    `METHOD:${method}`,
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${icsUtc(Date.now())}`,
+    `DTSTART:${icsUtc(start)}`,
+    `DTEND:${icsUtc(end)}`,
+    `SUMMARY:${icsEscape(summary)}`,
+  ];
+  if (location) lines.push(`LOCATION:${icsEscape(location)}`);
+  if (descParts.length) lines.push(`DESCRIPTION:${icsEscape(descParts.join('\n\n'))}`);
+  if (method === 'REQUEST') {
+    const cn = d.fromName ? `;CN=${icsEscape(d.fromName).replace(/:/g, '')}` : '';
+    lines.push(`ORGANIZER${cn}:mailto:${organizerEmail}`);
+    if (attendee) lines.push(`ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:${attendee}`);
+  }
+  lines.push('SEQUENCE:0', 'STATUS:CONFIRMED', 'TRANSP:OPAQUE', 'END:VEVENT', 'END:VCALENDAR');
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+app.post('/api/ics', (req, res) => {
+  try {
+    const ics = buildIcs(req.body.emailData, { method: 'PUBLISH' });
+    res.set('Content-Type', 'text/calendar; charset=UTF-8');
+    res.send(ics);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 // ─── TEMPLATE ROUTES ──────────────────────────────────────────────────────────
 app.get('/api/templates', (req, res) => {
@@ -698,6 +890,12 @@ app.post('/api/send', async (req, res) => {
   const from = fromName ? `${fromName} <${fromAddress}>` : fromAddress;
   const replyTo = emailData && emailData.replyTo;
 
+  const attachInvite = !!(emailData && emailData.attachInvite);
+  if (attachInvite) {
+    try { buildIcs(emailData, { method: 'REQUEST', attendee: recipients[0] }); }
+    catch (err) { return res.status(400).json({ error: err.message }); }
+  }
+
   const errors = [];
   const sent = [];
 
@@ -705,6 +903,13 @@ app.post('/api/send', async (req, res) => {
     try {
       const msg = { from, to, subject, html };
       if (replyTo) msg.reply_to = replyTo;
+      if (attachInvite) {
+        msg.attachments = [{
+          filename: 'invite.ics',
+          content: Buffer.from(buildIcs(emailData, { method: 'REQUEST', attendee: to })),
+          contentType: 'text/calendar; charset=UTF-8; method=REQUEST',
+        }];
+      }
       const result = await resend.emails.send(msg);
       if (result.error) {
         errors.push({ to, error: result.error.message });
