@@ -431,15 +431,14 @@ const WINTER_TEMPLATE = {
   <tr>
     <td class="outer-td" align="center" style="padding:32px 16px;">
       <table class="email-container" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;margin:0 auto;background-color:{{themeCardBg}};border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(20,50,36,0.12);">
-        <!-- TOP STRIPE -->
-        <tr><td style="height:8px;background-color:#1f4d3a;font-size:0;line-height:0;border-bottom:3px solid #c9a24a;">&nbsp;</td></tr>
+        <!-- HOLLY GARLAND -->
+        <tr><td style="font-size:0;line-height:0;background-color:#1f4d3a;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-header.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
         <!-- HEADER -->
         <tr>
           <td class="header-pad" align="center" style="background-color:{{themeCardBg}};padding:28px 40px 32px;border-bottom:1px solid #dfe7e0;">
             <img src="https://ik.imagekit.io/chompchomp/Baking%20Experience%20logo" alt="The Baking Experience" width="480" style="display:block;margin:0 auto 8px;width:480px;max-width:100%;height:auto;">
             <p style="margin:0 0 14px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;font-weight:400;color:#6f8479;letter-spacing:0.06em;">{{subtitle}}</p>
-            <h1 class="main-title" style="margin:0 0 16px;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
-            <p style="margin:0;font-family:{{themeBodyFont}};font-size:16px;color:#c9a24a;letter-spacing:0.5em;">&#10052; &#10052; &#10052;</p>
+            <h1 class="main-title" style="margin:0;font-family:{{themeHeadingFont}};font-size:{{themeTitleSize}}px;font-weight:normal;color:{{themeTextColor}};line-height:1.15;letter-spacing:-0.01em;">{{title}}</h1>
           </td>
         </tr>
         <!-- EVENT DETAILS -->
@@ -454,14 +453,8 @@ const WINTER_TEMPLATE = {
             <a href="{{rsvpLink}}" style="font-family:{{themeBodyFont}};font-size:16px;font-weight:700;color:{{themeAccentColor}};text-decoration:none;letter-spacing:0.04em;">{{rsvpText}}</a>
           </td>
         </tr>
-        <!-- DIVIDER -->
-        <tr>
-          <td style="padding:0 40px;">
-            <table width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr><td style="height:1px;background-color:#dfe7e0;font-size:0;">&nbsp;</td></tr>
-            </table>
-          </td>
-        </tr>
+        <!-- SNOWFLAKE DIVIDER -->
+        <tr><td align="center" style="padding:0 20px;font-size:0;line-height:0;"><img src="https://ik.imagekit.io/chompchomp/winter/snow-divider.png" alt="" width="520" style="display:block;width:100%;max-width:520px;height:auto;"></td></tr>
         <!-- BODY COPY -->
         <tr>
           <td class="body-pad" style="padding:32px 44px 24px;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.75;color:{{themeTextColor}};">
@@ -470,8 +463,9 @@ const WINTER_TEMPLATE = {
           </td>
         </tr>
         <!-- FOOTER -->
+        <tr><td style="font-size:0;line-height:0;background-color:#f0f5f1;"><img src="https://ik.imagekit.io/chompchomp/winter/holly-footer.png" alt="" width="560" style="display:block;width:100%;max-width:560px;height:auto;"></td></tr>
         <tr>
-          <td class="footer-pad" align="center" style="padding:20px 40px 28px;background-color:#f0f5f1;border-top:3px solid #c9a24a;">
+          <td class="footer-pad" align="center" style="padding:4px 40px 28px;background-color:#f0f5f1;">
             <p style="margin:0 0 4px;font-family:Calibri,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#7d9486;letter-spacing:0.08em;">Stories &bull; Recipes &bull; Culture &bull; Tradition</p>
             <p style="margin:0 0 16px;font-family:Cambria,Georgia,'Times New Roman',serif;font-size:13px;font-style:italic;color:#7d9486;">The Baking Experience, a Skadden Experience Employee Group</p>
             <table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
