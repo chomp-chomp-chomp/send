@@ -135,6 +135,7 @@ function ensureDataDir() {
   }
   if (!fs.existsSync(DRAFTS_FILE)) fs.writeFileSync(DRAFTS_FILE, '[]');
   seedBuiltinTemplates();
+  upgradeBuiltinTemplates();
   seedBuiltinDrafts();
 }
 
@@ -152,6 +153,23 @@ function seedBuiltinTemplates() {
   }
   fs.writeFileSync(TEMPLATES_FILE, JSON.stringify(templates, null, 2));
   fs.writeFileSync(SEEDED_FILE, JSON.stringify([...seeded, ...pending.map(b => b.id)]));
+}
+
+function upgradeBuiltinTemplates() {
+  let seeded = [];
+  try { seeded = JSON.parse(fs.readFileSync(SEEDED_FILE, 'utf8')); } catch {}
+  const pending = BUILTIN_UPGRADES.filter(u => !seeded.includes(u.marker));
+  if (!pending.length) return;
+  let templates;
+  try { templates = JSON.parse(fs.readFileSync(TEMPLATES_FILE, 'utf8')); } catch { return; }
+  for (const u of pending) {
+    const i = templates.findIndex(t => t.id === u.id);
+    if (i !== -1 && createHash('sha1').update(String(templates[i].html)).digest('hex') === u.fromHash) {
+      templates[i] = { ...templates[i], html: u.to.html, kind: u.to.kind };
+    }
+  }
+  fs.writeFileSync(TEMPLATES_FILE, JSON.stringify(templates, null, 2));
+  fs.writeFileSync(SEEDED_FILE, JSON.stringify([...seeded, ...pending.map(u => u.marker)]));
 }
 
 // Same one-time seeding for pre-filled drafts. Ids are prefixed "draft:" in the
@@ -274,6 +292,21 @@ ${divider}`;
   }).join('\n');
 }
 
+function isHttpUrl(str) {
+  return /^https?:\/\/\S+$/i.test(String(str || '').trim());
+}
+
+// Optional RSVP button for {{rsvpHtml}}: empty unless the RSVP URL is a real http(s) link,
+// so a blank or "TBD" link simply produces no button. Table-based so Outlook renders it.
+function buildRsvpHtml(link, text, theme) {
+  if (!isHttpUrl(link)) return '';
+  const t = mergeTheme(theme);
+  const accent = escapeHtml(String(t.accentColor));
+  const font = escapeHtml(String(t.bodyFont));
+  const label = escapeHtml((text || '').trim() || 'RSVP on the website');
+  return `<table cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 2px;"><tr><td bgcolor="${accent}" style="background-color:${accent};padding:10px 26px;"><a href="${escapeHtml(String(link).trim())}" style="font-family:${font};font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">${label}</a></td></tr></table>`;
+}
+
 function renderTemplate(html, data, theme) {
   const {
     title = '', subtitle = '', date = '', time = '',
@@ -309,6 +342,7 @@ function renderTemplate(html, data, theme) {
     contactEmail: escapeHtml(contactEmail),
     subject: escapeHtml(subject),
     eventsHtml,
+    rsvpHtml: buildRsvpHtml(rsvpLink, rsvpText, t),
     themePageBg: escapeHtml(t.pageBg),
     themeCardBg: escapeHtml(t.cardBg),
     themeTextColor: escapeHtml(t.textColor),
@@ -561,12 +595,16 @@ const BUILTIN_DRAFTS = [
 ];
 
 // ─── CALENDAR INVITE TEMPLATE ─────────────────────────────────────────────────
-// Compact, fixed-width, Outlook-friendly body for calendar invitations (no RSVP
-// button: the invite itself carries Accept/Decline). Download the HTML and use
-// Insert > Attach File > Insert as Text in an Outlook appointment, or send it from the app.
+// Compact, fixed-width, Outlook-friendly body for calendar invitations. The invite
+// itself carries Accept/Decline; an optional website RSVP button ({{rsvpHtml}}) appears
+// only when the RSVP URL is an http(s) link. Download the HTML and, in classic Outlook,
+// add the classic "Attach File" command to the Quick Access Toolbar and use Insert >
+// Insert as Text (not confirmed for appointment bodies); in new Outlook / Outlook on the
+// web paste the rendered page from a browser. Or send it from the app.
 const INVITE_TEMPLATE = {
   id: 'gingerbread-invite',
   name: 'The Gingerbread Summit – Calendar Invite',
+  kind: 'invite',
   theme: { ...WINTER_TEMPLATE.theme },
   html: `<!DOCTYPE html>
 <html lang="en">
@@ -598,6 +636,7 @@ const INVITE_TEMPLATE = {
           <td valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};">{{location}}</td>
         </tr>
       </table>
+      {{rsvpHtml}}
     </td>
   </tr>
   <tr>
@@ -620,6 +659,13 @@ const INVITE_TEMPLATE = {
 };
 
 const BUILTIN_TEMPLATES = [WINTER_TEMPLATE, INVITE_TEMPLATE];
+
+// One-time, non-destructive upgrades of built-ins that are already stored. A stored
+// template is replaced only if its HTML is still byte-identical to the shipped version
+// identified by fromHash (sha1); anything the user edited or deleted is left alone.
+const BUILTIN_UPGRADES = [
+  { marker: 'gingerbread-invite@rsvp', id: 'gingerbread-invite', fromHash: 'f27a57170e41fce7828a88057ee486b8c4a5be43', to: INVITE_TEMPLATE },
+];
 
 // ─── CALENDAR (.ics) ──────────────────────────────────────────────────────────
 const CALENDAR_PRODID = '-//The Baking Experience//Send//EN';
@@ -692,6 +738,8 @@ function buildIcs(emailData, { method = 'PUBLISH', attendee = null } = {}) {
   if (d.contactName || d.contactEmail) {
     descParts.push(`Questions? Contact ${[d.contactName, d.contactEmail && `<${d.contactEmail}>`].filter(Boolean).join(' ')}.`);
   }
+  const rsvp = isHttpUrl(d.rsvpLink) ? String(d.rsvpLink).trim() : '';
+  if (rsvp) descParts.push(`RSVP on the website: ${rsvp}`);
   const organizerEmail = d.fromAddress || 'onboarding@resend.dev';
   const domain = organizerEmail.split('@')[1] || 'send.local';
   const uid = createHash('sha1').update(`${summary}|${start}`).digest('hex') + '@' + domain;
@@ -711,6 +759,7 @@ function buildIcs(emailData, { method = 'PUBLISH', attendee = null } = {}) {
   ];
   if (location) lines.push(`LOCATION:${icsEscape(location)}`);
   if (descParts.length) lines.push(`DESCRIPTION:${icsEscape(descParts.join('\n\n'))}`);
+  if (rsvp) lines.push(`URL:${rsvp}`);
   if (method === 'REQUEST') {
     const cn = d.fromName ? `;CN=${icsEscape(d.fromName).replace(/:/g, '')}` : '';
     lines.push(`ORGANIZER${cn}:mailto:${organizerEmail}`);
@@ -731,22 +780,30 @@ app.post('/api/ics', (req, res) => {
 });
 
 // ─── TEMPLATE ROUTES ──────────────────────────────────────────────────────────
+// 'email' templates are regular emails; 'invite' templates also get the Calendar Invite
+// fields (start/end/time zone) and can attach an .ics when sending.
+const TEMPLATE_KINDS = ['email', 'invite'];
+function templateKind(t) {
+  if (t && TEMPLATE_KINDS.includes(t.kind)) return t.kind;
+  return t && t.id === 'gingerbread-invite' ? 'invite' : 'email';
+}
+
 app.get('/api/templates', (req, res) => {
   const templates = readTemplates();
-  res.json(templates.map(({ id, name, html, theme }) => ({ id, name, html, theme: mergeTheme(theme) })));
+  res.json(templates.map(t => ({ id: t.id, name: t.name, html: t.html, theme: mergeTheme(t.theme), kind: templateKind(t) })));
 });
 
 app.get('/api/templates/:id', (req, res) => {
   const t = readTemplates().find(t => t.id === req.params.id);
   if (!t) return res.status(404).json({ error: 'Not found' });
-  res.json({ ...t, theme: mergeTheme(t.theme) });
+  res.json({ ...t, theme: mergeTheme(t.theme), kind: templateKind(t) });
 });
 
 app.post('/api/templates', (req, res) => {
-  const { name, html, theme } = req.body;
+  const { name, html, theme, kind } = req.body;
   if (!name || !html) return res.status(400).json({ error: 'name and html required' });
   const templates = readTemplates();
-  const t = { id: randomUUID(), name, html, theme: mergeTheme(theme) };
+  const t = { id: randomUUID(), name, html, theme: mergeTheme(theme), kind: TEMPLATE_KINDS.includes(kind) ? kind : 'email' };
   templates.push(t);
   writeTemplates(templates);
   res.json(t);
@@ -759,6 +816,7 @@ app.put('/api/templates/:id', (req, res) => {
   if (req.body.name !== undefined) templates[i].name = req.body.name;
   if (req.body.html !== undefined) templates[i].html = req.body.html;
   if (req.body.theme !== undefined) templates[i].theme = mergeTheme(req.body.theme);
+  if (TEMPLATE_KINDS.includes(req.body.kind)) templates[i].kind = req.body.kind;
   writeTemplates(templates);
   res.json(templates[i]);
 });
@@ -789,6 +847,7 @@ app.post('/api/templates/import', (req, res) => {
     name: t.name,
     html: t.html,
     theme: mergeTheme(t.theme),
+    kind: templateKind(t),
   }));
   writeTemplates(templates);
   res.json(templates);
@@ -890,7 +949,7 @@ app.post('/api/send', async (req, res) => {
   const from = fromName ? `${fromName} <${fromAddress}>` : fromAddress;
   const replyTo = emailData && emailData.replyTo;
 
-  const attachInvite = !!(emailData && emailData.attachInvite);
+  const attachInvite = !!(emailData && emailData.attachInvite) && templateKind(t) === 'invite';
   if (attachInvite) {
     try { buildIcs(emailData, { method: 'REQUEST', attendee: recipients[0] }); }
     catch (err) { return res.status(400).json({ error: err.message }); }
