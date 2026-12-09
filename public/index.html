@@ -344,6 +344,36 @@
           </div>
         </div>
       </div>
+
+      <div class="section-label">Calendar Invite (.ics)</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Start</label>
+          <input type="datetime-local" id="f-event-start">
+        </div>
+        <div class="field">
+          <label>End</label>
+          <input type="datetime-local" id="f-event-end">
+        </div>
+      </div>
+      <div class="field">
+        <label>Time zone</label>
+        <select id="f-event-tz">
+          <option value="America/New_York">Eastern (New York)</option>
+          <option value="America/Chicago">Central (Chicago)</option>
+          <option value="America/Denver">Mountain (Denver)</option>
+          <option value="America/Los_Angeles">Pacific (Los Angeles)</option>
+          <option value="Europe/London">London</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:2px;">
+        <input type="checkbox" id="f-attach-invite" style="width:auto;margin:0;">
+        Attach a calendar invite (.ics) when sending — each recipient gets an Accept / Decline invitation
+      </label>
+      <div style="font-size:11px;color:#8a7a6c;margin-top:4px;">
+        Location, title and body come from the fields above. Use “Download .ics” in the preview bar for a plain add-to-calendar file.
+      </div>
     </div>
 
     <!-- RECIPIENTS -->
@@ -518,7 +548,10 @@
   <div class="preview-panel">
     <div class="preview-toolbar">
       <span>Live Preview</span>
-      <button class="btn btn-secondary btn-sm" id="btn-download-html">Download HTML</button>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-sm" id="btn-download-ics">Download .ics</button>
+        <button class="btn btn-secondary btn-sm" id="btn-download-html">Download HTML</button>
+      </span>
     </div>
     <div class="preview-frame-wrap">
       <iframe id="preview-frame" sandbox="allow-same-origin"></iframe>
@@ -744,6 +777,10 @@ function getEmailData() {
     contactEmail: document.getElementById('f-contact-email').value,
     bodyParagraphs: Array.from(document.querySelectorAll('#paragraphs-list textarea')).map(t => t.value),
     events,
+    eventStart: document.getElementById('f-event-start').value,
+    eventEnd: document.getElementById('f-event-end').value,
+    eventTimezone: document.getElementById('f-event-tz').value,
+    attachInvite: document.getElementById('f-attach-invite').checked,
   };
 }
 
@@ -761,6 +798,10 @@ function setEmailData(data) {
   document.getElementById('f-rsvp-text').value = data.rsvpText || '';
   document.getElementById('f-contact-name').value = data.contactName || '';
   document.getElementById('f-contact-email').value = data.contactEmail || '';
+  document.getElementById('f-event-start').value = data.eventStart || '';
+  document.getElementById('f-event-end').value = data.eventEnd || '';
+  document.getElementById('f-event-tz').value = data.eventTimezone || 'America/New_York';
+  document.getElementById('f-attach-invite').checked = !!data.attachInvite;
 
   document.getElementById('paragraphs-list').innerHTML = '';
   (data.bodyParagraphs || []).forEach(addParagraph);
@@ -1240,6 +1281,29 @@ document.getElementById('btn-download-html').addEventListener('click', async () 
     const subject = document.getElementById('f-subject').value.trim() || 'email';
     a.href = url;
     a.download = subject.replace(/[^a-z0-9\-_ ]/gi, '').trim().replace(/\s+/g, '-') + '.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) { showStatus('Download failed: ' + e.message, 'error'); }
+});
+
+// ─── DOWNLOAD .ICS ────────────────────────────────────────────────────────────
+document.getElementById('btn-download-ics').addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/ics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ emailData: getEmailData() }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return showStatus(err.error || 'Could not build the calendar file.', 'error');
+    }
+    const blob = new Blob([await res.text()], { type: 'text/calendar' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const name = document.getElementById('f-title').value.trim() || document.getElementById('f-subject').value.trim() || 'event';
+    a.href = url;
+    a.download = name.replace(/[^a-z0-9\-_ ]/gi, '').trim().replace(/\s+/g, '-') + '.ics';
     a.click();
     URL.revokeObjectURL(url);
   } catch (e) { showStatus('Download failed: ' + e.message, 'error'); }

@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Baking Experience//Send//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:f25941066855e47f62a09f695563dd04bea5003a@resend.dev
+DTSTAMP:20261208T225715Z
+DTSTART:20261215T180000Z
+DTEND:20261215T190000Z
+SUMMARY:The Gingerbread Summit
+LOCATION:TBD
+DESCRIPTION:Join us for a spirited roundtable on the season's great questio
+ ns: gingerbread versus sugar cookies\, the proper place of the panettone\,
+  and the future of the yule log.\n\nQuestions? Contact Don Boman <don.boma
+ n@skadden.com>.
+SEQUENCE:0
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
