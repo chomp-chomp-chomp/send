@@ -308,7 +308,7 @@
         <label>Location — <code style="font-size:10px;color:#e8956d;">{{location}}</code> (separate parts with |)</label>
         <input type="text" id="f-location" placeholder="New York Office | Room 39-308">
       </div>
-      <div class="field-row" data-token="rsvpLink,rsvpText">
+      <div class="field-row" data-token="rsvpLink,rsvpText,rsvpHtml">
         <div class="field">
           <label>RSVP URL — <code style="font-size:10px;color:#e8956d;">{{rsvpLink}}</code></label>
           <input type="url" id="f-rsvp-link" placeholder="https://...">
@@ -317,6 +317,9 @@
           <label>RSVP Text — <code style="font-size:10px;color:#e8956d;">{{rsvpText}}</code></label>
           <input type="text" id="f-rsvp-text" placeholder="Count me in →">
         </div>
+      </div>
+      <div data-token="rsvpHtml" style="font-size:11px;color:#8a7a6c;margin:-4px 0 4px;">
+        Optional: the RSVP button only appears when the URL starts with http:// or https://. Leave it blank (or "TBD") for no button.
       </div>
 
       <div data-token="bodyParagraphs">
@@ -345,6 +348,7 @@
         </div>
       </div>
 
+      <div id="calendar-section" style="display:none;flex-direction:column;gap:14px;">
       <div class="section-label">Calendar Invite (.ics)</div>
       <div class="field-row">
         <div class="field">
@@ -373,6 +377,7 @@
       </label>
       <div style="font-size:11px;color:#8a7a6c;margin-top:4px;">
         Location, title and body come from the fields above. Use “Download .ics” in the preview bar for a plain add-to-calendar file.
+      </div>
       </div>
     </div>
 
@@ -413,6 +418,13 @@
         <div class="field">
           <label>Template Name</label>
           <input type="text" id="te-name" placeholder="e.g. Book Club Invite">
+        </div>
+        <div class="field">
+          <label>Template Type</label>
+          <select id="te-kind">
+            <option value="email">Email</option>
+            <option value="invite">Calendar invite (adds Start / End / time zone and the .ics options)</option>
+          </select>
         </div>
         <div class="section-label">Design</div>
         <div class="field-row">
@@ -489,6 +501,7 @@
             <code>{{rsvpLink}}</code>      <span>RSVP URL (use in href)</span>
             <code>{{rsvpText}}</code>      <span>RSVP link/button text</span>
             <code>{{bodyParagraphs}}</code><span>Body text, rendered as &lt;p&gt; tags</span>
+            <code>{{rsvpHtml}}</code>      <span>Optional RSVP button built from the RSVP URL and text; empty unless the URL is an http(s) link</span>
             <code>{{eventsHtml}}</code>    <span>Repeating event blocks, built server-side from the Events section</span>
             <code>{{contactName}}</code>   <span>Contact person's name</span>
             <code>{{contactEmail}}</code>  <span>Contact email (use in mailto:)</span>
@@ -579,6 +592,45 @@ const THEME_DEFAULTS = {
   subtitleSize: 13,
   bodySize:     15,
 };
+
+const STARTER_INVITE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{title}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FFFFFF;">
+<table width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;background-color:{{themeCardBg}};border:1px solid {{themeAccentColor}};">
+  <tr>
+    <td align="center" style="padding:24px 32px 6px;">
+      <p style="margin:0 0 8px;font-family:{{themeBodyFont}};font-size:{{themeSubtitleSize}}px;color:{{themeTextColor}};letter-spacing:0.06em;">{{subtitle}}</p>
+      <h1 style="margin:0 0 6px;font-family:{{themeHeadingFont}};font-size:30px;font-weight:normal;color:{{themeTextColor}};line-height:1.2;">{{title}}</h1>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:12px 32px 16px;">
+      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="64" valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;font-weight:bold;color:{{themeAccentColor}};">When</td>
+          <td valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};">{{date}} &bull; {{time}}</td>
+        </tr>
+        <tr>
+          <td width="64" valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;font-weight:bold;color:{{themeAccentColor}};">Where</td>
+          <td valign="top" style="padding:4px 0;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;color:{{themeTextColor}};">{{location}}</td>
+        </tr>
+      </table>
+      {{rsvpHtml}}
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:8px 32px 24px;font-family:{{themeBodyFont}};font-size:{{themeBodySize}}px;line-height:1.6;color:{{themeTextColor}};">
+      {{bodyParagraphs}}
+      <p style="margin:0;font-size:13px;">Questions? Reach out to <a href="mailto:{{contactEmail}}" style="color:{{themeAccentColor}};text-decoration:none;font-weight:bold;">{{contactName}}</a>.</p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
 
 const STARTER_TEMPLATE_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -867,9 +919,13 @@ function applyFieldVisibility() {
     el.style.display = tokens.some(tok => used.has(tok)) ? '' : 'none';
   });
 
-  const eventInfoTokens = ['title', 'subtitle', 'date', 'time', 'location', 'rsvpLink', 'rsvpText'];
+  const eventInfoTokens = ['title', 'subtitle', 'date', 'time', 'location', 'rsvpLink', 'rsvpText', 'rsvpHtml'];
   document.getElementById('event-info-label').style.display =
     eventInfoTokens.some(tok => used.has(tok)) ? '' : 'none';
+
+  const isInvite = !!(t && t.kind === 'invite');
+  document.getElementById('calendar-section').style.display = isInvite ? 'flex' : 'none';
+  document.getElementById('btn-download-ics').style.display = isInvite ? '' : 'none';
 }
 
 function renderTemplateList() {
@@ -882,6 +938,7 @@ function renderTemplateList() {
   list.innerHTML = templates.map(t => `
     <div class="template-item ${t.id === currentTemplateId ? 'active' : ''}">
       <span class="ti-name">${escHtml(t.name)}</span>
+      ${t.kind === 'invite' ? '<span class="ti-active-badge" style="background:#e8efe8;color:#1e4837;padding:2px 6px;border-radius:4px;">Invite</span>' : ''}
       ${t.id === currentTemplateId ? '<span class="ti-active-badge">Active</span>' : ''}
       <div class="ti-actions">
         ${t.id !== currentTemplateId ? `<button class="btn-icon" onclick="useTemplate('${t.id}')">Use</button>` : ''}
@@ -905,6 +962,7 @@ window.startEditTemplate = async function(id) {
     document.getElementById('te-id').value = t.id;
     document.getElementById('te-name').value = t.name;
     document.getElementById('te-html').value = t.html;
+    document.getElementById('te-kind').value = t.kind || 'email';
     setThemeForm(t.theme);
     showEditor();
   } catch (e) { alert('Failed to load template.'); }
@@ -930,6 +988,7 @@ window.deleteTemplate = async function(id) {
 document.getElementById('btn-new-template').addEventListener('click', () => {
   document.getElementById('te-id').value = '';
   document.getElementById('te-name').value = '';
+  document.getElementById('te-kind').value = 'email';
   document.getElementById('te-html').value = STARTER_TEMPLATE_HTML;
   setThemeForm(THEME_DEFAULTS);
   showEditor();
@@ -1006,6 +1065,17 @@ document.querySelectorAll('#template-editor input[id^="te-theme-"], #template-ed
 
 document.getElementById('btn-cancel-template').addEventListener('click', hideEditor);
 
+// Switching the type of a brand-new template swaps in the matching starter HTML
+// (only if the HTML is still an untouched starter).
+document.getElementById('te-kind').addEventListener('change', e => {
+  const ta = document.getElementById('te-html');
+  const isNew = !document.getElementById('te-id').value;
+  if (isNew && (ta.value === STARTER_TEMPLATE_HTML || ta.value === STARTER_INVITE_HTML)) {
+    ta.value = e.target.value === 'invite' ? STARTER_INVITE_HTML : STARTER_TEMPLATE_HTML;
+    scheduleEditorPreview();
+  }
+});
+
 document.getElementById('btn-save-template').addEventListener('click', async () => {
   const id = document.getElementById('te-id').value;
   const name = document.getElementById('te-name').value.trim();
@@ -1021,7 +1091,7 @@ document.getElementById('btn-save-template').addEventListener('click', async () 
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, html, theme: getThemeFromForm() }),
+      body: JSON.stringify({ name, html, theme: getThemeFromForm(), kind: document.getElementById('te-kind').value }),
     });
     const t = await res.json();
     if (!res.ok) { alert(t.error); return; }
